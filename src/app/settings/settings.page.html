@@ -1,0 +1,60 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Pengaturan</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-list>
+    <ion-list-header>Tampilan</ion-list-header>
+    <ion-item>
+      <ion-select
+        label="Tema"
+        labelPlacement="floating"
+        [value]="data.settings().theme"
+        (ionChange)="setTheme($event.detail.value)"
+      >
+        <ion-select-option value="light">Terang</ion-select-option>
+        <ion-select-option value="dark">Gelap</ion-select-option>
+        <ion-select-option value="system">Mengikuti Sistem</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item>
+      <ion-select
+        label="Format Tanggal"
+        labelPlacement="floating"
+        [value]="data.settings().dateFormat"
+        (ionChange)="setDateFormat($event.detail.value)"
+      >
+        <ion-select-option value="short">Singkat (01/02/26)</ion-select-option>
+        <ion-select-option value="medium">Sedang (1 Feb 2026, 10:00)</ion-select-option>
+        <ion-select-option value="long">Lengkap (1 Februari 2026, 10:00:00)</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ion-list-header>Notifikasi &amp; Pengingat</ion-list-header>
+    <ion-item>
+      <ion-toggle
+        [checked]="data.settings().notificationsEnabled"
+        (ionChange)="onNotificationsToggle($event.detail.checked)"
+      >
+        Aktifkan Notifikasi Browser
+      </ion-toggle>
+    </ion-item>
+    <ion-item *ngIf="notifications.permission === 'denied'" lines="none">
+      <ion-note color="danger">
+        Izin notifikasi diblokir oleh browser. Aktifkan lewat pengaturan browser untuk menerima pengingat.
+      </ion-note>
+    </ion-item>
+    <ion-item>
+      <ion-range
+        label="Ingatkan {{ data.settings().reminderDaysBefore }} hari sebelum deadline"
+        labelPlacement="stacked"
+        [min]="1"
+        [max]="14"
+        [value]="data.settings().reminderDaysBefore"
+        (ionChange)="setReminderDays($event.detail.value)"
+      ></ion-range>
+    </ion-item>
+  </ion-list>
+</ion-content>

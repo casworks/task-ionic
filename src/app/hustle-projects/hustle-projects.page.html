@@ -1,0 +1,137 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Side Hustle / Freelance</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-item>
+    <ion-input label="Nama Proyek" labelPlacement="floating" [(ngModel)]="nama" placeholder="e.g. Landing Page UMKM"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Klien" labelPlacement="floating" [(ngModel)]="klien" placeholder="Nama klien"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-textarea label="Deskripsi" labelPlacement="floating" [(ngModel)]="deskripsi" autoGrow="true"></ion-textarea>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Fee (Rp)" labelPlacement="floating" type="number" [(ngModel)]="fee" placeholder="0"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-select label="Prioritas" labelPlacement="floating" [(ngModel)]="priority">
+      <ion-select-option value="tinggi">Tinggi</ion-select-option>
+      <ion-select-option value="sedang">Sedang</ion-select-option>
+      <ion-select-option value="rendah">Rendah</ion-select-option>
+    </ion-select>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Kategori" labelPlacement="floating" [(ngModel)]="category" placeholder="e.g. Web Development"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Tag (pisahkan dengan koma)" labelPlacement="floating" [(ngModel)]="tagsInput" placeholder="e.g. desain, urgent"></ion-input>
+  </ion-item>
+  <ion-button expand="block" class="ion-margin-top" (click)="addProject()">
+    <ion-icon slot="start" name="add-outline"></ion-icon>
+    Tambah Proyek
+  </ion-button>
+
+  <ion-item class="ion-margin-top income-summary" lines="none">
+    <ion-label>
+      <h2>Total Pendapatan (dibayar)</h2>
+      <p>Rp {{ data.totalIncome() | number }}</p>
+    </ion-label>
+  </ion-item>
+
+  <ion-searchbar
+    class="ion-margin-top"
+    placeholder="Cari proyek, klien, kategori, atau tag..."
+    [(ngModel)]="keyword"
+    debounce="200"
+  ></ion-searchbar>
+
+  <div class="filter-row">
+    <ion-select label="Status" [(ngModel)]="statusFilter" interface="popover">
+      <ion-select-option value="semua">Semua Status</ion-select-option>
+      <ion-select-option value="mulai">Dimulai</ion-select-option>
+      <ion-select-option value="proses">Sedang Dikerjakan</ion-select-option>
+      <ion-select-option value="selesai">Sudah Selesai</ion-select-option>
+      <ion-select-option value="dibayar">Sudah Dibayar</ion-select-option>
+    </ion-select>
+    <ion-select label="Kategori" [(ngModel)]="categoryFilter" interface="popover">
+      <ion-select-option value="semua">Semua Kategori</ion-select-option>
+      <ion-select-option *ngFor="let c of data.projectCategories()" [value]="c">{{ c }}</ion-select-option>
+    </ion-select>
+    <ion-select label="Tag" [(ngModel)]="tagFilter" interface="popover">
+      <ion-select-option value="semua">Semua Tag</ion-select-option>
+      <ion-select-option *ngFor="let t of data.projectTags()" [value]="t">{{ t }}</ion-select-option>
+    </ion-select>
+    <ion-select label="Urutkan" [(ngModel)]="sortBy" interface="popover">
+      <ion-select-option value="createdAt">Terbaru</ion-select-option>
+      <ion-select-option value="priority">Prioritas</ion-select-option>
+      <ion-select-option value="fee">Fee</ion-select-option>
+      <ion-select-option value="nama">Nama</ion-select-option>
+    </ion-select>
+  </div>
+
+  <ion-list>
+    <ion-item-sliding *ngFor="let project of visibleProjects">
+      <ion-item>
+        <ion-label>
+          <h2>{{ project.nama }}</h2>
+          <p>{{ project.klien }}</p>
+          <p>{{ project.deskripsi }}</p>
+          <p>Fee: Rp {{ project.fee | number }}</p>
+          <p *ngIf="project.category">Kategori: {{ project.category }}</p>
+          <div class="chips" *ngIf="project.tags.length">
+            <ion-chip *ngFor="let tag of project.tags" outline="true">{{ tag }}</ion-chip>
+          </div>
+
+          <div class="time-row">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>{{ formatDuration(project.timeSpentMinutes) }}</span>
+            <ion-button size="small" fill="clear" (click)="addTime(project.id, 15)">+15m</ion-button>
+            <ion-button size="small" fill="clear" (click)="addTime(project.id, 60)">+1j</ion-button>
+          </div>
+
+          <div class="attachments" *ngIf="project.attachments.length">
+            <div class="attachment-row" *ngFor="let att of project.attachments">
+              <ion-icon name="link-outline"></ion-icon>
+              <a [href]="att.url" target="_blank" rel="noopener">{{ att.label }}</a>
+              <ion-button size="small" fill="clear" color="danger" (click)="removeAttachment(project.id, att.id)">✕</ion-button>
+            </div>
+          </div>
+          <div class="attachment-form">
+            <ion-input placeholder="Label" [(ngModel)]="draftFor(project.id).label"></ion-input>
+            <ion-input placeholder="https://..." [(ngModel)]="draftFor(project.id).url"></ion-input>
+            <ion-button size="small" fill="outline" (click)="addAttachment(project.id)">
+              <ion-icon slot="icon-only" name="link-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-label>
+        <div class="end-col" slot="end">
+          <ion-badge [color]="priorityColors[project.priority]">{{ project.priority }}</ion-badge>
+          <ion-badge [color]="statusColors[project.status]">{{ statusLabels[project.status] }}</ion-badge>
+          <ion-select
+            interface="popover"
+            [value]="project.status"
+            (ionChange)="onStatusChange(project.id, $event.detail.value)"
+          >
+            <ion-select-option value="mulai">Dimulai</ion-select-option>
+            <ion-select-option value="proses">Sedang Dikerjakan</ion-select-option>
+            <ion-select-option value="selesai">Sudah Selesai</ion-select-option>
+            <ion-select-option value="dibayar">Sudah Dibayar</ion-select-option>
+          </ion-select>
+        </div>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="removeProject(project.id)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="visibleProjects.length === 0">
+      <ion-label class="ion-text-center">Tidak ada proyek yang cocok dengan filter/pencarian.</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

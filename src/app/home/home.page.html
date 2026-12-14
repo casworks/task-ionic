@@ -1,0 +1,80 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Mini ERP - Tugas &amp; Freelance</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-list>
+    <ion-item button routerLink="/kuliah-tasks">
+      <ion-icon slot="start" name="school-outline"></ion-icon>
+      <ion-label>Tugas Kuliah</ion-label>
+      <ion-badge slot="end">{{ data.tasks().length }}</ion-badge>
+    </ion-item>
+    <ion-item button routerLink="/hustle-projects">
+      <ion-icon slot="start" name="briefcase-outline"></ion-icon>
+      <ion-label>Side Hustle / Freelance</ion-label>
+      <ion-badge slot="end">{{ data.projects().length }}</ion-badge>
+    </ion-item>
+    <ion-item button routerLink="/calendar">
+      <ion-icon slot="start" name="calendar-outline"></ion-icon>
+      <ion-label>Kalender</ion-label>
+    </ion-item>
+    <ion-item button routerLink="/class-schedule">
+      <ion-icon slot="start" name="school-outline"></ion-icon>
+      <ion-label>Jadwal Kelas Berulang</ion-label>
+      <ion-badge slot="end">{{ data.classes().length }}</ion-badge>
+    </ion-item>
+    <ion-item button routerLink="/analytics">
+      <ion-icon slot="start" name="analytics-outline"></ion-icon>
+      <ion-label>Analisis Produktivitas</ion-label>
+    </ion-item>
+    <ion-item button routerLink="/ionic-lab">
+      <ion-icon slot="start" name="flask-outline"></ion-icon>
+      <ion-label>
+        Lab Ionic
+        <p>Uji &amp; analisis kelebihan/kekurangan framework</p>
+      </ion-label>
+    </ion-item>
+    <ion-item button routerLink="/settings">
+      <ion-icon slot="start" name="settings-outline"></ion-icon>
+      <ion-label>Pengaturan</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-icon name="school-outline" class="ion-margin-end"></ion-icon>
+      Kelas Hari Ini
+    </ion-list-header>
+    <ion-item *ngFor="let entry of classesToday">
+      <span class="dot" [style.background]="entry.cls.color" slot="start"></span>
+      <ion-label>
+        <h2>{{ entry.cls.subject }}</h2>
+        <p>{{ entry.cls.startTime }}–{{ entry.cls.endTime }} • {{ entry.cls.location }}</p>
+        <p>Pertemuan {{ entry.meetingNumber }}/{{ entry.cls.totalMeetings }}</p>
+      </ion-label>
+      <ion-badge slot="end" [color]="entry.cls.role === 'mengajar' ? 'tertiary' : 'primary'">{{ entry.cls.role }}</ion-badge>
+    </ion-item>
+    <ion-item *ngIf="classesToday.length === 0" lines="none">
+      <ion-label>Tidak ada kelas terjadwal hari ini.</ion-label>
+    </ion-item>
+  </ion-list>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-icon name="time-outline" class="ion-margin-end"></ion-icon>
+      Deadline Mendekat (3 hari)
+    </ion-list-header>
+    <ion-item *ngFor="let task of upcoming">
+      <ion-label>
+        <h2>{{ task.mataKuliah }}</h2>
+        <p>{{ task.deadline | date: 'medium' }}</p>
+      </ion-label>
+      <ion-badge slot="end" color="danger">segera</ion-badge>
+    </ion-item>
+    <ion-item *ngIf="upcoming.length === 0" lines="none">
+      <ion-label>Tidak ada deadline yang mendekat. Aman!</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

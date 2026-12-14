@@ -1,0 +1,348 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Lab Ionic</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="segment()" (ionChange)="segment.set($any($event.detail.value))" [scrollable]="true">
+      <ion-segment-button value="komponen"><ion-label>Komponen</ion-label></ion-segment-button>
+      <ion-segment-button value="platform"><ion-label>Platform</ion-label></ion-segment-button>
+      <ion-segment-button value="performa"><ion-label>Performa</ion-label></ion-segment-button>
+      <ion-segment-button value="analisis">
+        <ion-label>Analisis</ion-label>
+        <ion-badge>{{ testedCount() }}/{{ analysis().length }}</ion-badge>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Pull-to-refresh: berlaku di semua tab, sekaligus mengukur ulang metrik -->
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($any($event))">
+    <ion-refresher-content pullingText="Tarik untuk ukur ulang" refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-note class="intro">
+    Setiap demo di halaman ini mengukur sesuatu. Hasilnya otomatis dipakai di tab <strong>Analisis</strong> untuk
+    membuktikan kelebihan dan kekurangan Ionic.
+  </ion-note>
+
+  <!-- ===================== KOMPONEN ===================== -->
+  <div [hidden]="segment() !== 'komponen'">
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Overlay bawaan</ion-card-title>
+        <ion-card-subtitle>Waktu tampil diukur otomatis</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="button-row">
+          <ion-button size="small" (click)="showAlert()">Alert</ion-button>
+          <ion-button size="small" (click)="showToast()">Toast</ion-button>
+          <ion-button size="small" (click)="showActionSheet()">Action Sheet</ion-button>
+          <ion-button size="small" (click)="showLoading()">Loading</ion-button>
+          <ion-button size="small" (click)="openSheet()">Sheet Modal</ion-button>
+        </div>
+        @if (overlayEntries().length) {
+        <ion-list lines="none">
+          @for (entry of overlayEntries(); track entry[0]) {
+          <ion-item>
+            <ion-label>{{ entry[0] }}</ion-label>
+            <ion-note slot="end">{{ entry[1] | number: '1.0-1' }} ms</ion-note>
+          </ion-item>
+          }
+        </ion-list>
+        }
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Gestur kustom (createGesture)</ion-card-title>
+        <ion-card-subtitle>{{ swipeStatus() }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div #swipeCard class="swipe-card">
+          <strong>{{ reorderList()[0] }}</strong>
+          <span>← tunda · selesai →</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Drag to reorder</ion-card-title>
+        <ion-card-subtitle>Urutkan prioritas tugas dengan menyeret ikon ≡</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          <ion-reorder-group [disabled]="false" (ionReorderEnd)="handleReorder($any($event))">
+            @for (name of reorderList(); track name + $index; let i = $index) {
+            <ion-item>
+              <ion-label>{{ i + 1 }}. {{ name }}</ion-label>
+              <ion-reorder slot="end"></ion-reorder>
+            </ion-item>
+            }
+          </ion-reorder-group>
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Theming via CSS variables</ion-card-title>
+        <ion-card-subtitle>--ion-color-primary: {{ primaryColor }}</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button (click)="cyclePrimaryColor()">
+          <ion-icon slot="start" name="color-palette-outline"></ion-icon>
+          Ganti warna primer
+        </ion-button>
+        <p>Semua komponen berwarna primer di aplikasi berubah sekaligus tanpa mengubah CSS komponen.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Batasan Shadow DOM</ion-card-title>
+        <ion-card-subtitle>Kustomisasi CSS ke dalam komponen</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-button class="shadow-fail" expand="block">Selector biasa (.button-native): tidak berubah</ion-button>
+        <ion-button class="shadow-part" expand="block">::part(native): berhasil berubah</ion-button>
+        <p>
+          Elemen di dalam Shadow DOM tidak bisa ditarget CSS biasa, jadi kustomisasi bergantung pada CSS variables dan
+          <code>::part</code> yang disediakan Ionic.
+        </p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+
+  <!-- ===================== PLATFORM ===================== -->
+  <div [hidden]="segment() !== 'platform'">
+    <ion-list>
+      <ion-list-header>Deteksi Platform</ion-list-header>
+      <ion-item>
+        <ion-label>Mode tampilan</ion-label>
+        <ion-badge slot="end">{{ metrics().mode }}</ion-badge>
+      </ion-item>
+      <ion-item>
+        <ion-label class="ion-text-wrap">
+          <h3>Platform terdeteksi</h3>
+          <p>{{ metrics().platforms.join(', ') }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item>
+        <ion-label>Layar</ion-label>
+        <ion-note slot="end">
+          {{ screen().width }}×{{ screen().height }} · {{ screen().landscape ? 'landscape' : 'portrait' }}
+        </ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Runtime native (Capacitor/Cordova)</ion-label>
+        <ion-badge slot="end" [color]="metrics().isNative ? 'success' : 'medium'">
+          {{ metrics().isNative ? 'ya' : 'tidak, web' }}
+        </ion-badge>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-label class="ion-text-wrap"><p>Muat ulang dengan gaya platform lain:</p></ion-label>
+      </ion-item>
+      <div class="button-row ion-padding-horizontal">
+        <ion-button size="small" fill="outline" (click)="switchMode('ios')">Gaya iOS</ion-button>
+        <ion-button size="small" fill="outline" (click)="switchMode('md')">Gaya Material</ion-button>
+      </div>
+    </ion-list>
+
+    <ion-list>
+      <ion-list-header>Akses Fitur Perangkat dari Web</ion-list-header>
+      @for (api of metrics().webApis; track api.key) {
+      <ion-item>
+        <ion-icon
+          slot="start"
+          [name]="api.supported ? 'checkmark-circle' : 'close-circle'"
+          [color]="api.supported ? 'success' : 'danger'"
+        ></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ api.label }}</h3>
+          <p>Native: {{ api.capacitorPlugin }}</p>
+        </ion-label>
+        @if (api.supported && ['vibrate', 'share', 'clipboard', 'geolocation'].includes(api.key)) {
+        <ion-button slot="end" size="small" fill="clear" (click)="tryApi(api.key)">Coba</ion-button>
+        }
+      </ion-item>
+      } @if (apiResult()) {
+      <ion-item lines="none">
+        <ion-note class="ion-text-wrap">{{ apiResult() }}</ion-note>
+      </ion-item>
+      }
+    </ion-list>
+  </div>
+
+  <!-- ===================== PERFORMA ===================== -->
+  <div [hidden]="segment() !== 'performa'">
+    <ion-list>
+      <ion-list-header>
+        <ion-label>Metrik Muat Aplikasi</ion-label>
+        <ion-button size="small" (click)="collectPerformance()">
+          <ion-icon slot="start" name="refresh-outline"></ion-icon>
+          Ukur Ulang
+        </ion-button>
+      </ion-list-header>
+      <ion-item>
+        <ion-label>DOMContentLoaded</ion-label>
+        <ion-note slot="end">{{ metrics().domContentLoadedMs | number: '1.0-0' }} ms</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>File JS dimuat</ion-label>
+        <ion-note slot="end">{{ metrics().jsFiles }} file · {{ metrics().jsTransferKb | number: '1.0-0' }} KB</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Elemen Ionic di halaman ini</ion-label>
+        <ion-note slot="end">{{ metrics().ionElementsOnPage }} ({{ metrics().ionTagTypesOnPage }} jenis)</ion-note>
+      </ion-item>
+      <ion-item>
+        <ion-label>Data lokal aplikasi</ion-label>
+        <ion-note slot="end">{{ metrics().storageUsedKb | number: '1.0-1' }} KB</ion-note>
+      </ion-item>
+      @if (jsHeapMb !== null) {
+      <ion-item>
+        <ion-label>JS heap terpakai</ion-label>
+        <ion-note slot="end">{{ jsHeapMb | number: '1.0-1' }} MB</ion-note>
+      </ion-item>
+      }
+    </ion-list>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Benchmark render daftar</ion-card-title>
+        <ion-card-subtitle>ion-item (Web Component) vs div HTML biasa</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="button-row">
+          @for (n of [200, 1000, 3000]; track n) {
+          <ion-button size="small" [disabled]="benchRunning()" (click)="runRenderBench(n)">{{ n }} item</ion-button>
+          } @if (benchRunning()) {
+          <ion-spinner name="crescent"></ion-spinner>
+          }
+        </div>
+        @if (metrics().renderBench; as b) {
+        <div class="bench-bars">
+          <div class="bar-label">ion-item: {{ b.ionMs | number: '1.0-1' }} ms</div>
+          <div class="bar ion" [style.width.%]="(100 * b.ionMs) / (b.ionMs > b.htmlMs ? b.ionMs : b.htmlMs)"></div>
+          <div class="bar-label">div biasa: {{ b.htmlMs | number: '1.0-1' }} ms</div>
+          <div class="bar html" [style.width.%]="(100 * b.htmlMs) / (b.ionMs > b.htmlMs ? b.ionMs : b.htmlMs)"></div>
+          <ion-note
+            >{{ b.count }} item · ion-item ≈{{ b.ionMs / (b.htmlMs || 1) | number: '1.0-1' }}× lebih lambat</ion-note
+          >
+        </div>
+        }
+        <div #benchHost class="bench-host">
+          @if (benchKind() === 'ion') {
+          <ion-list>
+            @for (i of benchItems(); track i) {
+            <ion-item><ion-label>Item {{ i }}</ion-label></ion-item>
+            }
+          </ion-list>
+          } @else { @for (i of benchItems(); track i) {
+          <div class="plain-item">Item {{ i }}</div>
+          } }
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Animasi (createAnimation)</ion-card-title>
+        <ion-card-subtitle>
+          @if (metrics().fps !== null) { Terakhir: {{ metrics().fps | number: '1.0-0' }} FPS } @else { FPS belum diukur
+          }
+        </ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="anim-track"><div #animBox class="anim-box"></div></div>
+        <ion-button size="small" [disabled]="fpsRunning()" (click)="runFpsTest()">Jalankan tes FPS</ion-button>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-list>
+      <ion-list-header>Infinite scroll ({{ infiniteItems().length }}/200 dimuat)</ion-list-header>
+      @for (i of infiniteItems(); track i) {
+      <ion-item><ion-label>Baris data #{{ i }}</ion-label></ion-item>
+      }
+    </ion-list>
+  </div>
+
+  <!-- ===================== ANALISIS ===================== -->
+  <div [hidden]="segment() !== 'analisis'">
+    <div class="button-row">
+      <ion-button size="small" (click)="copyReport()">
+        <ion-icon slot="start" name="copy-outline"></ion-icon>
+        Salin Markdown
+      </ion-button>
+      <ion-button size="small" (click)="downloadReport()">
+        <ion-icon slot="start" name="download-outline"></ion-icon>
+        Unduh .md
+      </ion-button>
+      <ion-button size="small" fill="clear" color="medium" (click)="resetMetrics()">Reset hasil</ion-button>
+    </div>
+    <ion-note>
+      {{ testedCount() }} dari {{ analysis().length }} poin sudah punya bukti. Jalankan demo di tab lain untuk
+      melengkapi.
+    </ion-note>
+
+    <ion-list>
+      <ion-list-header color="success">Kelebihan ({{ pros().length }})</ion-list-header>
+      @for (p of pros(); track p.title) {
+      <ion-item>
+        <ion-icon slot="start" [name]="statusIcon(p.status)" [color]="statusColor(p.status)"></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h2>{{ p.title }}</h2>
+          <p>{{ p.detail }}</p>
+          <p class="evidence"><strong>Bukti:</strong> {{ p.evidence }}</p>
+        </ion-label>
+      </ion-item>
+      }
+    </ion-list>
+
+    <ion-list>
+      <ion-list-header color="danger">Kekurangan ({{ cons().length }})</ion-list-header>
+      @for (p of cons(); track p.title) {
+      <ion-item>
+        <ion-icon slot="start" [name]="statusIcon(p.status)" [color]="statusColor(p.status)"></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h2>{{ p.title }}</h2>
+          <p>{{ p.detail }}</p>
+          <p class="evidence"><strong>Bukti:</strong> {{ p.evidence }}</p>
+        </ion-label>
+      </ion-item>
+      }
+    </ion-list>
+  </div>
+
+  <ion-infinite-scroll [disabled]="segment() !== 'performa' || infiniteDone()" (ionInfinite)="loadMore($any($event))">
+    <ion-infinite-scroll-content loadingText="Memuat data..."></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="segment.set('analisis')">
+      <ion-icon name="flask-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <ion-modal
+    [isOpen]="sheetOpen()"
+    [breakpoints]="[0, 0.35, 0.75]"
+    [initialBreakpoint]="0.35"
+    (didPresent)="onSheetPresented()"
+    (didDismiss)="sheetOpen.set(false)"
+  >
+    <ng-template>
+      <ion-content class="ion-padding">
+        <h3>Sheet Modal</h3>
+        <p>Tarik ke atas/bawah: breakpoint 35% dan 75%, seperti bottom sheet di aplikasi native.</p>
+        <ion-button expand="block" (click)="sheetOpen.set(false)">Tutup</ion-button>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

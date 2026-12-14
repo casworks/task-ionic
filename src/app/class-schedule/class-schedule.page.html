@@ -1,0 +1,111 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Jadwal Kelas Berulang</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-segment [(ngModel)]="role">
+    <ion-segment-button value="belajar">
+      <ion-label>Belajar (sebagai siswa)</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="mengajar">
+      <ion-label>Mengajar</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-item class="ion-margin-top">
+    <ion-input label="Mata Pelajaran / Subject" labelPlacement="floating" [(ngModel)]="subject" placeholder="e.g. Kalkulus II"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Tanggal Pertemuan Pertama" labelPlacement="floating" type="date" [(ngModel)]="startDate"></ion-input>
+  </ion-item>
+  <ion-item lines="none">
+    <ion-label color="medium">
+      Jatuh setiap hari <strong>{{ dayLabel(derivedDayOfWeek) }}</strong> (mengikuti tanggal di atas)
+    </ion-label>
+  </ion-item>
+  <ion-item>
+    <ion-input
+      label="Total Pertemuan"
+      labelPlacement="floating"
+      type="number"
+      min="1"
+      [(ngModel)]="totalMeetings"
+      placeholder="e.g. 14"
+    ></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Mulai" labelPlacement="floating" type="time" [(ngModel)]="startTime"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Selesai" labelPlacement="floating" type="time" [(ngModel)]="endTime"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Lokasi / Link" labelPlacement="floating" [(ngModel)]="location" placeholder="Ruang 301 / link Zoom"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-textarea label="Catatan" labelPlacement="floating" [(ngModel)]="notes" autoGrow="true"></ion-textarea>
+  </ion-item>
+  <ion-item lines="none">
+    <ion-label>Warna</ion-label>
+    <div class="color-row" slot="end">
+      <button
+        type="button"
+        *ngFor="let c of colors"
+        class="color-dot"
+        [style.background]="c"
+        [class.selected]="color === c"
+        (click)="color = c"
+      ></button>
+    </div>
+  </ion-item>
+
+  <ion-button expand="block" class="ion-margin-top" (click)="addClass()">
+    <ion-icon slot="start" name="add-outline"></ion-icon>
+    Tambah Jadwal Berulang
+  </ion-button>
+
+  <ion-segment [(ngModel)]="filterRole" class="ion-margin-top">
+    <ion-segment-button value="semua">
+      <ion-label>Semua</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="belajar">
+      <ion-label>Belajar</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="mengajar">
+      <ion-label>Mengajar</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <ion-list>
+    <ion-item-sliding *ngFor="let cls of visibleClasses">
+      <ion-item [style.--border-color]="cls.color">
+        <span class="color-bar" [style.background]="cls.color" slot="start"></span>
+        <ion-label>
+          <h2>{{ cls.subject }}</h2>
+          <p>{{ dayLabel(cls.dayOfWeek) }}, {{ cls.startTime }}–{{ cls.endTime }}</p>
+          <p *ngIf="cls.location">{{ cls.location }}</p>
+          <p *ngIf="cls.notes">{{ cls.notes }}</p>
+          <p class="progress">{{ progressLabel(cls) }}</p>
+        </ion-label>
+        <div class="end-col" slot="end">
+          <ion-badge [color]="cls.role === 'mengajar' ? 'tertiary' : 'primary'">{{ cls.role }}</ion-badge>
+          <ion-toggle [checked]="cls.active" (ionChange)="toggleActive(cls, $event.detail.checked)"></ion-toggle>
+          <ion-button size="small" fill="clear" (click)="exportToCalendar(cls)">
+            <ion-icon slot="icon-only" name="calendar-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="removeClass(cls.id)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="visibleClasses.length === 0" lines="none">
+      <ion-label class="ion-text-center">Belum ada jadwal kelas berulang.</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

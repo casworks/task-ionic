@@ -1,0 +1,129 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Tugas Kuliah</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-item>
+    <ion-input label="Mata Kuliah" labelPlacement="floating" [(ngModel)]="mataKuliah" placeholder="e.g. Basis Data"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-textarea label="Deskripsi" labelPlacement="floating" [(ngModel)]="deskripsi" placeholder="Detail tugas" autoGrow="true"></ion-textarea>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Deadline" labelPlacement="floating" type="datetime-local" [(ngModel)]="deadline"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-select label="Prioritas" labelPlacement="floating" [(ngModel)]="priority">
+      <ion-select-option value="tinggi">Tinggi</ion-select-option>
+      <ion-select-option value="sedang">Sedang</ion-select-option>
+      <ion-select-option value="rendah">Rendah</ion-select-option>
+    </ion-select>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Kategori" labelPlacement="floating" [(ngModel)]="category" placeholder="e.g. Tugas Besar"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Tag (pisahkan dengan koma)" labelPlacement="floating" [(ngModel)]="tagsInput" placeholder="e.g. kelompok, praktikum"></ion-input>
+  </ion-item>
+  <ion-button expand="block" class="ion-margin-top" (click)="addTask()">
+    <ion-icon slot="start" name="add-outline"></ion-icon>
+    Tambah Tugas
+  </ion-button>
+
+  <ion-searchbar
+    class="ion-margin-top"
+    placeholder="Cari tugas, deskripsi, kategori, atau tag..."
+    [(ngModel)]="keyword"
+    debounce="200"
+  ></ion-searchbar>
+
+  <div class="filter-row">
+    <ion-select label="Status" [(ngModel)]="statusFilter" interface="popover">
+      <ion-select-option value="semua">Semua Status</ion-select-option>
+      <ion-select-option value="belum">Belum Dikerjakan</ion-select-option>
+      <ion-select-option value="proses">Sedang Dikerjakan</ion-select-option>
+      <ion-select-option value="selesai">Sudah Selesai</ion-select-option>
+    </ion-select>
+    <ion-select label="Kategori" [(ngModel)]="categoryFilter" interface="popover">
+      <ion-select-option value="semua">Semua Kategori</ion-select-option>
+      <ion-select-option *ngFor="let c of data.taskCategories()" [value]="c">{{ c }}</ion-select-option>
+    </ion-select>
+    <ion-select label="Tag" [(ngModel)]="tagFilter" interface="popover">
+      <ion-select-option value="semua">Semua Tag</ion-select-option>
+      <ion-select-option *ngFor="let t of data.taskTags()" [value]="t">{{ t }}</ion-select-option>
+    </ion-select>
+    <ion-select label="Urutkan" [(ngModel)]="sortBy" interface="popover">
+      <ion-select-option value="deadline">Deadline</ion-select-option>
+      <ion-select-option value="priority">Prioritas</ion-select-option>
+      <ion-select-option value="mataKuliah">Nama Mata Kuliah</ion-select-option>
+      <ion-select-option value="status">Status</ion-select-option>
+    </ion-select>
+  </div>
+
+  <ion-list class="ion-margin-top">
+    <ion-item-sliding *ngFor="let task of visibleTasks">
+      <ion-item>
+        <ion-label>
+          <h2>{{ task.mataKuliah }}</h2>
+          <p>{{ task.deskripsi }}</p>
+          <p [class.due-soon]="isDueSoon(task.deadline) && task.status !== 'selesai'">
+            Deadline: {{ task.deadline | date: 'medium' }}
+          </p>
+          <p *ngIf="task.category">Kategori: {{ task.category }}</p>
+          <div class="chips" *ngIf="task.tags.length">
+            <ion-chip *ngFor="let tag of task.tags" outline="true">{{ tag }}</ion-chip>
+          </div>
+
+          <div class="time-row">
+            <ion-icon name="time-outline"></ion-icon>
+            <span>{{ formatDuration(task.timeSpentMinutes) }}</span>
+            <ion-button size="small" fill="clear" (click)="addTime(task.id, 15)">+15m</ion-button>
+            <ion-button size="small" fill="clear" (click)="addTime(task.id, 60)">+1j</ion-button>
+          </div>
+
+          <div class="attachments" *ngIf="task.attachments.length">
+            <div class="attachment-row" *ngFor="let att of task.attachments">
+              <ion-icon name="link-outline"></ion-icon>
+              <a [href]="att.url" target="_blank" rel="noopener">{{ att.label }}</a>
+              <ion-button size="small" fill="clear" color="danger" (click)="removeAttachment(task.id, att.id)">✕</ion-button>
+            </div>
+          </div>
+          <div class="attachment-form">
+            <ion-input placeholder="Label" [(ngModel)]="draftFor(task.id).label"></ion-input>
+            <ion-input placeholder="https://..." [(ngModel)]="draftFor(task.id).url"></ion-input>
+            <ion-button size="small" fill="outline" (click)="addAttachment(task.id)">
+              <ion-icon slot="icon-only" name="link-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-label>
+        <div class="end-col" slot="end">
+          <ion-badge [color]="priorityColors[task.priority]">{{ task.priority }}</ion-badge>
+          <ion-badge [color]="statusColors[task.status]">{{ statusLabels[task.status] }}</ion-badge>
+          <ion-select
+            interface="popover"
+            [value]="task.status"
+            (ionChange)="onStatusChange(task.id, $event.detail.value)"
+          >
+            <ion-select-option value="belum">Belum Dikerjakan</ion-select-option>
+            <ion-select-option value="proses">Sedang Dikerjakan</ion-select-option>
+            <ion-select-option value="selesai">Sudah Selesai</ion-select-option>
+          </ion-select>
+          <ion-button size="small" fill="clear" (click)="exportToCalendar(task)">
+            <ion-icon slot="icon-only" name="calendar-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+      <ion-item-options side="end">
+        <ion-item-option color="danger" (click)="removeTask(task.id)">
+          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+        </ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
+
+    <ion-item *ngIf="visibleTasks.length === 0">
+      <ion-label class="ion-text-center">Tidak ada tugas yang cocok dengan filter/pencarian.</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

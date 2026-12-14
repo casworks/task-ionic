@@ -1,0 +1,59 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Analisis Produktivitas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-list>
+    <ion-list-header>Tugas Kuliah</ion-list-header>
+    <ion-item lines="none">
+      <ion-label>
+        <p>Selesai: {{ data.tasksDone() }} &nbsp;|&nbsp; Belum Selesai: {{ data.tasksNotDone() }}</p>
+        <ion-progress-bar [value]="taskCompletionRatio"></ion-progress-bar>
+      </ion-label>
+    </ion-item>
+
+    <ion-list-header>Waktu yang Dihabiskan: Tugas Kuliah</ion-list-header>
+    <ion-item lines="none">
+      <ion-label>Total: {{ formatDuration(data.totalTimeSpentTasksMinutes()) }}</ion-label>
+    </ion-item>
+    <ion-item *ngFor="let row of data.busiestMataKuliah()" lines="none">
+      <ion-label>
+        <p>{{ row.name }} — {{ formatDuration(row.minutes) }} ({{ row.count }} tugas)</p>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="barWidth(row.minutes, data.busiestMataKuliah())"></div></div>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="data.busiestMataKuliah().length === 0" lines="none">
+      <ion-label>Belum ada data tugas.</ion-label>
+    </ion-item>
+
+    <ion-list-header>Pendapatan Side Hustle per Bulan</ion-list-header>
+    <ion-item *ngFor="let row of data.incomeByMonth()">
+      <ion-label>{{ formatMonth(row[0]) }}</ion-label>
+      <ion-label slot="end" class="ion-text-end">Rp {{ row[1] | number }}</ion-label>
+    </ion-item>
+    <ion-item *ngIf="data.incomeByMonth().length === 0" lines="none">
+      <ion-label>Belum ada pendapatan yang tercatat sebagai "dibayar".</ion-label>
+    </ion-item>
+
+    <ion-list-header>Waktu yang Dihabiskan: Proyek Freelance</ion-list-header>
+    <ion-item lines="none">
+      <ion-label>Total: {{ formatDuration(data.totalTimeSpentProjectsMinutes()) }}</ion-label>
+    </ion-item>
+    <ion-item *ngFor="let row of data.busiestProject()" lines="none">
+      <ion-label>
+        <p>{{ row.name }} — {{ formatDuration(row.minutes) }} ({{ row.count }}x dicatat)</p>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="barWidth(row.minutes, data.busiestProject())"></div></div>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="data.busiestProject().length === 0" lines="none">
+      <ion-label>Belum ada data proyek.</ion-label>
+    </ion-item>
+
+    <ion-list-header>Total Pendapatan Keseluruhan</ion-list-header>
+    <ion-item lines="none">
+      <ion-label>Rp {{ data.totalIncome() | number }}</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

@@ -1,0 +1,61 @@
+.due-soon {
+  color: var(--ion-color-danger);
+  font-weight: 600;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  ion-select {
+    flex: 1 1 45%;
+    --background: var(--ion-color-light);
+    border-radius: 8px;
+    padding: 4px 8px;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.attachments {
+  margin-top: 4px;
+}
+
+.attachment-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+}
+
+.attachment-form {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+
+  ion-input {
+    --padding-start: 6px;
+    border: 1px solid var(--ion-color-medium);
+    border-radius: 6px;
+    font-size: 0.85em;
+  }
+}
+
+.end-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}

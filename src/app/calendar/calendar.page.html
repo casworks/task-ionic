@@ -1,0 +1,68 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Kalender</ion-title>
+    <ion-button slot="end" fill="clear" (click)="goToday()">
+      <ion-icon slot="icon-only" name="today-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="month-nav">
+    <ion-button fill="clear" (click)="prevMonth()">
+      <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+    </ion-button>
+    <h2>{{ monthLabel() }}</h2>
+    <ion-button fill="clear" (click)="nextMonth()">
+      <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="weekday-row">
+    <span *ngFor="let d of weekdayLabels">{{ d }}</span>
+  </div>
+
+  <div class="month-grid">
+    <ng-container *ngFor="let week of weeks()">
+      <div
+        class="day-cell"
+        *ngFor="let cell of week"
+        [class.outside]="!cell.inCurrentMonth"
+        [class.today]="cell.isToday"
+        [class.selected]="isSelected(cell)"
+        (click)="selectDay(cell)"
+      >
+        <span class="day-number">{{ cell.date.getDate() }}</span>
+        <div class="event-dots">
+          <span
+            class="event-chip"
+            *ngFor="let ev of cell.events.slice(0, maxVisible)"
+            [style.background]="ev.color"
+            [title]="ev.title"
+          >
+            {{ ev.title }}
+          </span>
+          <span class="more" *ngIf="cell.events.length > maxVisible">+{{ cell.events.length - maxVisible }} lagi</span>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <ion-list class="agenda">
+    <ion-item lines="none">
+      <ion-label>
+        <h2>{{ formatSelectedDate() }}</h2>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngFor="let ev of selectedDayEvents()">
+      <span class="agenda-bar" [style.background]="ev.color" slot="start"></span>
+      <ion-label>
+        <h3>{{ ev.time }} — {{ ev.title }}</h3>
+        <p>{{ ev.subtitle }}</p>
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="selectedDayEvents().length === 0" lines="none">
+      <ion-label>Tidak ada kelas atau deadline pada hari ini.</ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
